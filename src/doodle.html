@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Doodle</title>
+        <style>
+            * {
+                box-sizing: border-box;
+            }
+            h1 {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                text-align: center;
+                pointer-events: none;
+            }
+            #canvas {
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                touch-action: none;
+                user-select: none;
+            }
+            #controls {
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                width: 100%;
+                text-align: center;
+                color: #333;
+                background-color: #ccc;
+            }
+            #colors {
+                overflow-x: auto;
+                white-space: nowrap;
+                width: 100%;
+            }
+            input,
+            select {
+                height: 40px;
+                max-width: 60px;
+                vertical-align: middle;
+            }
+            button {
+                width: 40px;
+                height: 40px;
+                border: 0;
+            }
+            @media screen and (min-width: 640px) {
+                #controls {
+                    width: 300px;
+                }
+            }
+        </style>
+    </head>
+    <body bgcolor="#333333" text="#ffffff">
+        <h1>DOODLE</h1>
+        <canvas id="canvas"></canvas>
+        <div id="controls">
+            <div id="colors"></div>
+            <div id="buttons">
+                <input id="undo" type="button" value="↩︎" />
+                <select id="bg">
+                    <option value="none">none</option>
+                    <option value="circle">circle</option>
+                    <option value="white">white</option>
+                    <option value="black">black</option>
+                </select>
+                <input id="line-width" type="number" value="10" />
+                <span>px</span>
+                <input id="bomb" type="checkbox" />
+                <span>bomb</span>
+                <input id="share" type="button" value="📤" />
+            </div>
+        </div>
+        <script type="module" src="./doodle.ts"></script>
+    </body>
+</html>
