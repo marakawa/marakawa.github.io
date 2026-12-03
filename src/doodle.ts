@@ -6,36 +6,56 @@ export type Point = {
 class Line {
     color: string
     width: number
+    fill: boolean
     points: Point[]
-    constructor(color: string, width: number) {
+    constructor(color: string, width: number, fill: boolean) {
         this.color = color
         this.width = width
+        this.fill = fill
         this.points = []
     }
 }
 
+const ERASE_COLOR = '#0f0'
+const colors = [
+    ERASE_COLOR,
+    '#eee',
+    '#aaa',
+    '#777',
+    '#444',
+    '#111',
+    '#639', //
+    '#939', //
+    '#936', //
+    '#933', //
+    '#633', //
+    '#963', //
+    '#993', //
+    '#693', //
+    '#393', //
+    '#363', //
+    '#396', //
+    '#399', //
+    '#369', //
+    '#339', //
+    '#336', //
+]
+
 // Draw
-export function drawSmoothSpline(
-    ctx: CanvasRenderingContext2D,
-    points: Point[],
-    tension = 0.5,
-): void {
+export function smoothSpline(ctx: CanvasRenderingContext2D, points: Point[], tension = 0.5): void {
     // 0
     if (points.length === 0) {
         return
     }
-    ctx.beginPath()
     ctx.moveTo(points[0].x, points[0].y)
     // 1
     if (points.length === 1) {
         ctx.lineTo(points[0].x + 0.0001, points[0].y)
-        ctx.stroke()
         return
     }
     // 2
     if (points.length === 2) {
         ctx.lineTo(points[1].x + 0.0001, points[1].y)
-        ctx.stroke()
         return
     }
     // 3-
@@ -50,15 +70,14 @@ export function drawSmoothSpline(
         const cp2y = p2.y - ((p3.y - p1.y) / 6) * (tension * 2)
         ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, p2.x, p2.y)
     }
-    ctx.stroke()
 }
 
 // Inputs
 const colorsElem = document.querySelector('#colors') as HTMLDivElement
 const undoElem = document.querySelector('#undo') as HTMLButtonElement
-const bgElem = document.querySelector('#bg') as HTMLSelectElement
-const lineWidthElem = document.querySelector('#line-width') as HTMLInputElement
-const bombElem = document.querySelector('#bomb') as HTMLInputElement
+const lineWidthElem = document.querySelector('#line-width') as HTMLSelectElement
+const fillElem = document.querySelector('#fill') as HTMLInputElement
+const saveElem = document.querySelector('#save') as HTMLButtonElement
 const shareElem = document.querySelector('#share') as HTMLButtonElement
 
 // Init
@@ -68,25 +87,6 @@ const ctx = canvas.getContext('2d') as CanvasRenderingContext2D
 const lines: Line[] = []
 let currentColor = '#666'
 canvas.style.boxShadow = `0 0 5px 5px ${currentColor}`
-const colors = [
-    '#eee',
-    '#aaa',
-    '#777',
-    '#444',
-    '#111',
-    '#933',
-    '#963',
-    '#993',
-    '#693',
-    '#393',
-    '#363',
-    '#369',
-    '#399',
-    '#339',
-    '#336',
-    '#936',
-    '#939',
-]
 for (let color of colors) {
     const colorButton = document.createElement('button')
     colorButton.style.backgroundColor = color
@@ -101,25 +101,31 @@ for (let color of colors) {
 function render() {
     ctx.save()
     ctx.clearRect(0, 0, canvas.width, canvas.height)
-    if (bgElem.value === 'white') {
-        ctx.fillStyle = 'white'
-        ctx.fillRect(0, 0, canvas.width, canvas.height)
-    } else if (bgElem.value === 'black') {
-        ctx.fillStyle = 'black'
-        ctx.fillRect(0, 0, canvas.width, canvas.height)
-    } else if (bgElem.value === 'circle') {
-        ctx.beginPath()
-        ctx.arc(canvas.width / 2, canvas.height / 2, canvas.width / 2, 0, Math.PI * 2)
-        ctx.fillStyle = 'white'
-        ctx.fill()
-        ctx.closePath()
-    }
     ctx.lineCap = 'round'
     ctx.lineJoin = 'round'
     for (let line of lines) {
+        ctx.lineWidth = line.width * 3
+        ctx.strokeStyle = '#fff'
+        ctx.fillStyle = '#fff'
+        ctx.beginPath()
+        smoothSpline(ctx, line.points, 0.5)
+        ctx.stroke()
+        if (line.fill) {
+            ctx.fill()
+        }
+        ctx.closePath()
+    }
+    for (let i = 0; i < lines.length; i++) {
+        const line = lines[i]
         ctx.lineWidth = line.width
         ctx.strokeStyle = line.color
-        drawSmoothSpline(ctx, line.points, 0.5)
+        ctx.beginPath()
+        smoothSpline(ctx, line.points, 0.5)
+        if (i === lines.length - 1 && currentPoint && currentColor !== ERASE_COLOR) {
+            ctx.lineTo(currentPoint.x, currentPoint.y)
+        }
+        ctx.stroke()
+        ctx.closePath()
     }
     ctx.restore()
 }
@@ -132,8 +138,11 @@ undoElem.addEventListener('click', () => {
     lines.pop()
     render()
 })
-bgElem.addEventListener('change', () => {
-    render()
+saveElem.addEventListener('click', () => {
+    const link = document.createElement('a')
+    link.download = 'image.png'
+    link.href = canvas.toDataURL('image/png')
+    link.click()
 })
 shareElem.addEventListener('click', async () => {
     const blob = (await new Promise((resolve) => {
@@ -154,7 +163,7 @@ shareElem.addEventListener('click', async () => {
 })
 
 // Event
-let isPointerDown = false
+let currentPoint: Point | undefined = undefined
 let activePointerId: number | null = null
 function getXYByE(e: PointerEvent): Point {
     const rect = canvas.getBoundingClientRect()
@@ -163,12 +172,30 @@ function getXYByE(e: PointerEvent): Point {
     return { x, y }
 }
 canvas.addEventListener('pointerdown', (e) => {
-    if (isPointerDown) {
+    if (currentPoint) {
         return
     }
     const point = getXYByE(e)
-    // Bomb
-    if (bombElem.checked) {
+    currentPoint = point
+    activePointerId = e.pointerId
+    canvas.setPointerCapture(e.pointerId)
+    if (currentColor === ERASE_COLOR) {
+        return
+    }
+    const lineWidth = Math.floor((canvas.width / 100) * parseInt(lineWidthElem.value))
+    const line = new Line(currentColor, lineWidth, fillElem.checked)
+    lines.push(line)
+    line.points.push(point)
+    render()
+})
+canvas.addEventListener('pointermove', (e) => {
+    if (!currentPoint || e.pointerId !== activePointerId) {
+        return
+    }
+    const point = getXYByE(e)
+    currentPoint = point
+    // Erase
+    if (currentColor === ERASE_COLOR) {
         const r = parseInt(lineWidthElem.value) / 2
         for (let i = lines.length - 1; i >= 0; i--) {
             const line = lines[i]
@@ -186,35 +213,27 @@ canvas.addEventListener('pointerdown', (e) => {
         render()
         return
     }
-    isPointerDown = true
-    activePointerId = e.pointerId
-    canvas.setPointerCapture(e.pointerId)
-    const line = new Line(currentColor, parseInt(lineWidthElem.value))
-    lines.push(line)
-    line.points.push(point)
-    render()
-})
-canvas.addEventListener('pointermove', (e) => {
-    if (!isPointerDown || e.pointerId !== activePointerId) {
-        return
-    }
-    const point = getXYByE(e)
+    // Draw
     const line = lines[lines.length - 1]
     const lastPoint = line.points[line.points.length - 1]
-    if (lastPoint && Math.hypot(lastPoint.y - point.y, lastPoint.x - point.x) < line.width / 2) {
+    if (lastPoint && Math.hypot(lastPoint.y - point.y, lastPoint.x - point.x) < line.width) {
+        render()
         return
     }
     line.points.push(point)
     render()
 })
 const upFn = (e: PointerEvent) => {
-    if (!isPointerDown || e.pointerId !== activePointerId) {
+    if (!currentPoint || e.pointerId !== activePointerId) {
         return
     }
-    isPointerDown = false
+    currentPoint = undefined
     activePointerId = null
     if (canvas.hasPointerCapture(e.pointerId)) {
         canvas.releasePointerCapture(e.pointerId)
+    }
+    if (currentColor === ERASE_COLOR) {
+        return
     }
     const point = getXYByE(e)
     const line = lines[lines.length - 1]
