@@ -43,19 +43,20 @@ const colors = [
 
 // Draw
 export function smoothSpline(ctx: CanvasRenderingContext2D, points: Point[], tension = 0.5): void {
+    const s = canvas.width
     // 0
     if (points.length === 0) {
         return
     }
-    ctx.moveTo(points[0].x, points[0].y)
+    ctx.moveTo(points[0].x * s, points[0].y * s)
     // 1
     if (points.length === 1) {
-        ctx.lineTo(points[0].x + 0.0001, points[0].y)
+        ctx.lineTo((points[0].x + 0.0001) * s, points[0].y * s)
         return
     }
     // 2
     if (points.length === 2) {
-        ctx.lineTo(points[1].x + 0.0001, points[1].y)
+        ctx.lineTo((points[1].x + 0.0001) * s, points[1].y * s)
         return
     }
     // 3-
@@ -68,7 +69,7 @@ export function smoothSpline(ctx: CanvasRenderingContext2D, points: Point[], ten
         const cp1y = p1.y + ((p2.y - p0.y) / 6) * (tension * 2)
         const cp2x = p2.x - ((p3.x - p1.x) / 6) * (tension * 2)
         const cp2y = p2.y - ((p3.y - p1.y) / 6) * (tension * 2)
-        ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, p2.x, p2.y)
+        ctx.bezierCurveTo(cp1x * s, cp1y * s, cp2x * s, cp2y * s, p2.x * s, p2.y * s)
     }
 }
 
@@ -82,8 +83,7 @@ const shareElem = document.querySelector('#share') as HTMLButtonElement
 
 // Init
 const canvas = document.querySelector('#canvas') as HTMLCanvasElement
-canvas.height = canvas.width = Math.min(window.innerWidth, window.innerHeight, 630) - 30
-const ctx = canvas.getContext('2d') as CanvasRenderingContext2D
+let ctx = canvas.getContext('2d') as CanvasRenderingContext2D
 const lines: Line[] = []
 let currentColor = '#666'
 canvas.style.boxShadow = `0 0 5px 5px ${currentColor}`
@@ -103,12 +103,13 @@ function render() {
     ctx.clearRect(0, 0, canvas.width, canvas.height)
     ctx.lineCap = 'round'
     ctx.lineJoin = 'round'
+    const s = canvas.width
     for (let line of lines) {
-        ctx.lineWidth = line.width * 3
+        ctx.lineWidth = line.width * 3 * s
         ctx.strokeStyle = '#fff'
         ctx.fillStyle = '#fff'
         ctx.beginPath()
-        smoothSpline(ctx, line.points, 0.5)
+        smoothSpline(ctx, line.points)
         ctx.stroke()
         if (line.fill) {
             ctx.fill()
@@ -117,18 +118,25 @@ function render() {
     }
     for (let i = 0; i < lines.length; i++) {
         const line = lines[i]
-        ctx.lineWidth = line.width
+        ctx.lineWidth = line.width * s
         ctx.strokeStyle = line.color
         ctx.beginPath()
-        smoothSpline(ctx, line.points, 0.5)
+        smoothSpline(ctx, line.points)
         if (i === lines.length - 1 && currentPoint && currentColor !== ERASE_COLOR) {
-            ctx.lineTo(currentPoint.x, currentPoint.y)
+            ctx.lineTo(currentPoint.x * s, currentPoint.y * s)
         }
         ctx.stroke()
         ctx.closePath()
     }
     ctx.restore()
 }
+function resize() {
+    canvas.height = canvas.width = Math.min(window.innerWidth, window.innerHeight, 630) - 30
+    ctx = canvas.getContext('2d') as CanvasRenderingContext2D
+    render()
+}
+window.addEventListener('resize', () => resize())
+resize()
 
 // Button
 undoElem.addEventListener('click', () => {
@@ -167,8 +175,8 @@ let currentPoint: Point | undefined = undefined
 let activePointerId: number | null = null
 function getXYByE(e: PointerEvent): Point {
     const rect = canvas.getBoundingClientRect()
-    const x = e.clientX - rect.left
-    const y = e.clientY - rect.top
+    const x = (e.clientX - rect.left) / canvas.width
+    const y = (e.clientY - rect.top) / canvas.width
     return { x, y }
 }
 canvas.addEventListener('pointerdown', (e) => {
@@ -182,7 +190,7 @@ canvas.addEventListener('pointerdown', (e) => {
     if (currentColor === ERASE_COLOR) {
         return
     }
-    const lineWidth = Math.floor((canvas.width / 100) * parseInt(lineWidthElem.value))
+    const lineWidth = parseFloat(lineWidthElem.value)
     const line = new Line(currentColor, lineWidth, fillElem.checked)
     lines.push(line)
     line.points.push(point)
@@ -243,4 +251,3 @@ const upFn = (e: PointerEvent) => {
 canvas.addEventListener('pointerleave', upFn)
 canvas.addEventListener('pointercancel', upFn)
 canvas.addEventListener('pointerup', upFn)
-render()
