@@ -24,7 +24,7 @@ function createDict(): Dict {
             words.slice(1).forEach((rawWords) => {
                 const words = rawWords.split(delimiter)
                 for (let rawWord of words) {
-                    const word = rawWord.trim()
+                    const word = rawWord.trim().replace(/ /g, '')
                     if (word.trim().length === 0) continue
                     dict.push([word, shortcut])
                 }
@@ -32,7 +32,7 @@ function createDict(): Dict {
         } else if (line.match(delimiter)) {
             const words = line.split(delimiter)
             words.forEach((rawWord) => {
-                const word = rawWord.trim()
+                const word = rawWord.trim().replace(/ /g, '')
                 dict.push([word, word.slice(0, shortcutLength)])
             })
         } else {
