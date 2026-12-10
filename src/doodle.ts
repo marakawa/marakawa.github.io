@@ -7,11 +7,13 @@ class Line {
     color: string
     width: number
     fill: boolean
+    close: boolean
     points: Point[]
-    constructor(color: string, width: number, fill: boolean) {
+    constructor(color: string, width: number, fill: boolean, close: boolean) {
         this.color = color
         this.width = width
         this.fill = fill
+        this.close = close
         this.points = []
     }
 }
@@ -19,10 +21,13 @@ class Line {
 const ERASE_COLOR = '#0f0'
 const colors = [
     ERASE_COLOR,
-    '#eee',
-    '#aaa',
+    '#fff',
+    '#ddd',
+    '#bbb',
+    '#999',
     '#777',
-    '#444',
+    '#555',
+    '#333',
     '#111',
     '#639', //
     '#939', //
@@ -78,6 +83,7 @@ const colorsElem = document.querySelector('#colors') as HTMLDivElement
 const undoElem = document.querySelector('#undo') as HTMLButtonElement
 const lineWidthElem = document.querySelector('#line-width') as HTMLSelectElement
 const fillElem = document.querySelector('#fill') as HTMLInputElement
+const closeElem = document.querySelector('#close') as HTMLInputElement
 const saveElem = document.querySelector('#save') as HTMLButtonElement
 const shareElem = document.querySelector('#share') as HTMLButtonElement
 
@@ -110,11 +116,13 @@ function render() {
         ctx.fillStyle = '#fff'
         ctx.beginPath()
         smoothSpline(ctx, line.points)
+        if (!(!line.close && !line.fill)) {
+            ctx.closePath()
+        }
         ctx.stroke()
         if (line.fill) {
             ctx.fill()
         }
-        ctx.closePath()
     }
     for (let i = 0; i < lines.length; i++) {
         const line = lines[i]
@@ -125,8 +133,10 @@ function render() {
         if (i === lines.length - 1 && currentPoint && currentColor !== ERASE_COLOR) {
             ctx.lineTo(currentPoint.x * s, currentPoint.y * s)
         }
+        if (line.close) {
+            ctx.closePath()
+        }
         ctx.stroke()
-        ctx.closePath()
     }
     ctx.restore()
 }
@@ -191,7 +201,7 @@ canvas.addEventListener('pointerdown', (e) => {
         return
     }
     const lineWidth = parseFloat(lineWidthElem.value)
-    const line = new Line(currentColor, lineWidth, fillElem.checked)
+    const line = new Line(currentColor, lineWidth, fillElem.checked, closeElem.checked)
     lines.push(line)
     line.points.push(point)
     render()
