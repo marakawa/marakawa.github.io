@@ -4,7 +4,7 @@ import { emojiDict } from './text_to_gboard_dict'
 const inputElem = document.querySelector('#input') as HTMLTextAreaElement
 const outputElem = document.querySelector('#output') as HTMLTextAreaElement
 const lenInputElem = document.querySelector('#len-input') as HTMLInputElement
-// const langInputElem = document.querySelector('#lang-input') as HTMLInputElement
+const langInputElem = document.querySelector('#lang-input') as HTMLInputElement
 const updateBtnElem = document.querySelector('#update-btn') as HTMLButtonElement
 const dlBtnElem = document.querySelector('#dl-btn') as HTMLButtonElement
 
@@ -63,10 +63,10 @@ async function generateGboardZip(
     jsonInput: Dict,
     outputFileName: string = 'dictionary.txt',
 ): Promise<Blob> {
-    // const lang = langInputElem.value.trim()
+    const lang = langInputElem.value.trim()
     let txtContent = '# Gboard Dictionary version:1\n'
     for (const [word, shortcut] of jsonInput) {
-        txtContent += `${shortcut}\t${word}\n`
+        txtContent += `${shortcut}\t${word}\t${lang}\n`
     }
     const zip = new JSZip()
     zip.file(outputFileName, txtContent)
