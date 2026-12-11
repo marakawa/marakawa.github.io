@@ -15,9 +15,13 @@
             textarea {
                 display: block;
                 width: 90%;
-                height: 200px;
+                height: 150px;
                 background-color: transparent;
                 color: #fff;
+            }
+            input[type='text'],
+            input[type='number'] {
+                width: 50px;
             }
         </style>
     </head>
@@ -26,10 +30,15 @@
         <p>あ　a<br />a　あ, 아, 啊</p>
         <textarea id="input"></textarea>
         <div>
-            <span>↓</span>
             <span>Limit:</span>
             <input id="len-input" type="number" value="3" placeholder="length" />
+            <br />
+            <span>Split Zh:</span>
+            <input id="split-zh-check" type="checkbox" />
             <button id="update-btn">Update</button>
+        </div>
+        <div>
+            <span>↓</span>
         </div>
         <textarea id="output" readonly></textarea>
         <div>

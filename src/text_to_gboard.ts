@@ -4,6 +4,7 @@ import { emojiDict } from './text_to_gboard_dict'
 const inputElem = document.querySelector('#input') as HTMLTextAreaElement
 const outputElem = document.querySelector('#output') as HTMLTextAreaElement
 const lenInputElem = document.querySelector('#len-input') as HTMLInputElement
+const splitZhElem = document.querySelector('#split-zh-check') as HTMLInputElement
 const langInputElem = document.querySelector('#lang-input') as HTMLInputElement
 const updateBtnElem = document.querySelector('#update-btn') as HTMLButtonElement
 const dlBtnElem = document.querySelector('#dl-btn') as HTMLButtonElement
@@ -11,9 +12,17 @@ const dlBtnElem = document.querySelector('#dl-btn') as HTMLButtonElement
 type Dict = string[][]
 
 function createDict(): Dict {
-    let dict: Dict = JSON.parse(JSON.stringify(emojiDict))
+    let dict: Dict = []
     const shortcutLength = parseInt(lenInputElem.value)
     const lowerTexts = inputElem.value.toLowerCase().split('\n')
+
+    const addToDict = (left: string, right: string) => {
+        const matches = dict.find((item) => item[0] === left && item[1] === right)
+        if (matches) return
+        dict.push([left, right])
+    }
+
+    // Input
     for (let rawLine of lowerTexts) {
         const line = rawLine.trim()
         if (line.length === 0) continue
@@ -25,12 +34,26 @@ function createDict(): Dict {
                 const isMultiple = Boolean(rawRights.match(delimiter))
                 const rights = rawRights.split(delimiter)
                 for (let rawWord of rights) {
+                    if (splitZhElem.checked) {
+                        // Split ZH
+                        const chars = left.trim().split('')
+                        const sounds = rawWord.trim().split(' ')
+                        for (let c = 0; c < Math.min(chars.length, sounds.length); c++) {
+                            const char = chars[c]
+                            const sound = sounds[c]
+                            if (isMultiple) {
+                                addToDict(sound, char)
+                            } else {
+                                addToDict(char, sound)
+                            }
+                        }
+                    }
                     const right = rawWord.trim().replace(/ /g, '')
                     if (right.trim().length === 0) continue
                     if (isMultiple) {
-                        dict.push([right, left])
+                        addToDict(right, left)
                     } else {
-                        dict.push([left, right])
+                        addToDict(left, right)
                     }
                 }
             })
@@ -38,12 +61,19 @@ function createDict(): Dict {
             const words = line.split(delimiter)
             words.forEach((rawWord) => {
                 const word = rawWord.trim().replace(/ /g, '')
-                dict.push([word, word.slice(0, shortcutLength)])
+                addToDict(word, word.slice(0, shortcutLength))
             })
         } else {
             continue
         }
     }
+
+    // Default
+    const defaultDict = JSON.parse(JSON.stringify(emojiDict))
+    for (let item of defaultDict) {
+        addToDict(item[0], item[1])
+    }
+
     dict = dict.sort((a, b) => a[0].localeCompare(b[0]))
     return dict
 }
