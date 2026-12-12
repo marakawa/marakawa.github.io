@@ -1,23 +1,16 @@
-<!DOCTYPE html><html lang=en><meta charset=UTF-8><meta name=viewport content="width=device-width, initial-scale=1.0"><title>text_to_gboard</title><style>html,body{color:#fff;background-color:#222;margin:0;padding:0}textarea{color:#fff;background-color:#0000;width:90%;height:150px;display:block}input[type=text],input[type=number]{width:50px}</style><body>
+<!DOCTYPE html><html lang=en><meta charset=UTF-8><meta name=viewport content="width=device-width, initial-scale=1.0"><title>text_to_gboard</title><style>*{box-sizing:border-box}html,body{color:#fff;text-align:center;background-color:#222;margin:0;padding:0}h1{pointer-events:none;opacity:.5;position:fixed;top:0;right:0}textarea{color:#fff;resize:none;background-color:#0000001a;border:0;width:100%;height:calc(100vh - 40px);padding:15px;display:block}input[type=text],input[type=number]{width:50px}</style><body>
         <h1>text_to_gboard</h1>
-        <p>あ　a<br>a　あ, 아, 啊</p>
-        <textarea id=input></textarea>
+        <textarea id=input placeholder="[あ　a] [a　あ, 아, 啊]"></textarea>
         <div>
             <span>Limit:</span>
             <input id=len-input type=number value=3 placeholder=length>
-            <br>
             <span>Split Zh:</span>
             <input id=split-zh-check type=checkbox>
-            <button id=update-btn>Update</button>
-        </div>
-        <div>
-            <span>↓</span>
-        </div>
-        <textarea id=output readonly></textarea>
-        <div>
-            <input id=lang-input value=ja-JP placeholder=lang>
+            <input id=lang-input placeholder=lang>
+            <span>ja-JP</span>
+            <span id=log></span>
             <button id=dl-btn>DL</button>
         </div>
-        <script type=module src=text_to_gboard.d5dc323d.js></script>
+        <script type=module src=text_to_gboard.a5bc7c73.js></script>
     
 
