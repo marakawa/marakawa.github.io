@@ -8,40 +8,70 @@
             * {
                 box-sizing: border-box;
             }
+
             html,
             body {
                 margin: 0;
                 padding: 0;
                 background-color: #222;
                 color: #fff;
-                text-align: center;
             }
-            h1 {
-                position: fixed;
-                top: 0;
-                right: 0;
-                pointer-events: none;
-                opacity: 0.5;
+
+            #editor-container {
+                display: flex;
+                border: 1px solid #ccc;
+                width: 100vw;
+                height: 300px;
+                font-family: monospace;
+                font-size: 14px;
+                line-height: 1.5;
             }
-            textarea {
-                display: block;
+
+            #editor-container > * {
+                padding: 8px;
+                background-color: transparent;
+                box-sizing: border-box;
+                font-family: inherit;
+                font-size: inherit;
+                line-height: inherit;
+            }
+
+            #line-numbers {
+                width: 80px;
+                text-align: right;
+                user-select: none;
+                overflow: hidden;
+                border-right: 1px solid rgba(255, 255, 255, 0.2);
+                color: rgba(255, 255, 255, 0.2);
+            }
+
+            #line-numbers > span {
                 width: 100%;
-                height: calc(100vh - 40px);
-                padding: 15px;
-                background-color: rgba(0, 0, 0, 0.1);
-                border: 0;
-                color: #fff;
-                resize: none;
+                display: inline-block;
             }
-            input[type='text'],
-            input[type='number'] {
+
+            #input {
+                flex: 1;
+                border: none;
+                outline: none;
+                resize: none;
+                white-space: pre;
+                overflow: auto;
+                color: #fff;
+            }
+
+            input {
                 width: 50px;
             }
         </style>
     </head>
     <body>
         <h1>text_to_gboard</h1>
-        <textarea id="input" placeholder="[あ　a] [a　あ, 아, 啊]"></textarea>
+        <p>あ　a<br />a　あ, 아, 啊</p>
+        <div id="editor-container">
+            <div id="line-numbers">1</div>
+            <textarea id="input" wrap="off" placeholder=""></textarea>
+        </div>
         <div>
             <span>Limit:</span>
             <input id="len-input" type="number" value="3" placeholder="length" />

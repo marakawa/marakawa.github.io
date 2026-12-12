@@ -1,6 +1,7 @@
 import JSZip from 'jszip'
 import { emojiDict } from './text_to_gboard_dict'
 
+const lineNumbersElem = document.querySelector('#line-numbers') as HTMLDivElement
 const inputElem = document.querySelector('#input') as HTMLTextAreaElement
 const lenInputElem = document.querySelector('#len-input') as HTMLInputElement
 const splitZhElem = document.querySelector('#split-zh-check') as HTMLInputElement
@@ -71,6 +72,32 @@ function createDict(): Dict {
     return dict
 }
 
+// Line Num
+function updateLineNumbers() {
+    lineNumbersElem.innerHTML = ''
+    const lines = inputElem.value.split('\n')
+    for (let i = 0; i < lines.length; i++) {
+        const line = lines[i]
+        const n = i + 1
+        const numElem = document.createElement('span')
+        numElem.innerText = `${n}`
+        if (line.indexOf('　') >= 0) {
+            numElem.style.background = 'rgba(255, 255, 255, 0.1)'
+            numElem.addEventListener('click', () => {
+                speak(line.split('　')[0])
+            })
+        }
+        lineNumbersElem.appendChild(numElem)
+        lineNumbersElem.appendChild(document.createElement('br'))
+    }
+}
+inputElem.addEventListener('input', updateLineNumbers)
+inputElem.addEventListener('scroll', () => {
+    lineNumbersElem.scrollTop = inputElem.scrollTop
+})
+updateLineNumbers()
+
+// DL
 dlBtnElem.addEventListener('click', () => {
     const dict = createDict()
     logElem.textContent = `${dict.length} words`
@@ -84,6 +111,7 @@ dlBtnElem.addEventListener('click', () => {
     })
 })
 
+// DL
 async function generateGboardZip(
     jsonInput: Dict,
     outputFileName: string = 'dictionary.txt',
@@ -100,6 +128,7 @@ async function generateGboardZip(
     return zipBlob
 }
 
+// DL
 function downloadBlob(blob: Blob, filename: string) {
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
@@ -109,4 +138,14 @@ function downloadBlob(blob: Blob, filename: string) {
     a.click()
     document.body.removeChild(a)
     URL.revokeObjectURL(url)
+}
+
+// Speak
+function speak(text: string, lang?: string) {
+    const utterance = new SpeechSynthesisUtterance(text)
+    utterance.lang = lang ?? 'zh-CN' // "ja-JP"
+    utterance.rate = 0.33 // 0.1〜10, 1
+    utterance.pitch = 1.0 // 0〜2, 1
+    utterance.volume = 1.0 // 0〜1, 1
+    window.speechSynthesis.speak(utterance)
 }
