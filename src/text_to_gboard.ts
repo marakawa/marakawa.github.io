@@ -2,25 +2,25 @@ import JSZip from 'jszip'
 import { emojiDict } from './text_to_gboard_dict'
 
 const inputElem = document.querySelector('#input') as HTMLTextAreaElement
-const outputElem = document.querySelector('#output') as HTMLTextAreaElement
 const lenInputElem = document.querySelector('#len-input') as HTMLInputElement
 const splitZhElem = document.querySelector('#split-zh-check') as HTMLInputElement
 const langInputElem = document.querySelector('#lang-input') as HTMLInputElement
-const updateBtnElem = document.querySelector('#update-btn') as HTMLButtonElement
+const logElem = document.querySelector('#log') as HTMLSpanElement
 const dlBtnElem = document.querySelector('#dl-btn') as HTMLButtonElement
 
 type Dict = string[][]
+
+const addToDict = (dict: Dict, left: string, right: string, lang?: string) => {
+    const matches = dict.find((item) => item[0] === left && item[1] === right)
+    if (matches) return
+    lang = lang ?? langInputElem.value.trim()
+    dict.push([left, right, lang])
+}
 
 function createDict(): Dict {
     let dict: Dict = []
     const shortcutLength = parseInt(lenInputElem.value)
     const lowerTexts = inputElem.value.toLowerCase().split('\n')
-
-    const addToDict = (left: string, right: string) => {
-        const matches = dict.find((item) => item[0] === left && item[1] === right)
-        if (matches) return
-        dict.push([left, right])
-    }
 
     // Input
     for (let rawLine of lowerTexts) {
@@ -42,18 +42,18 @@ function createDict(): Dict {
                             const char = chars[c]
                             const sound = sounds[c]
                             if (isMultiple) {
-                                addToDict(sound, char)
+                                addToDict(dict, sound, char)
                             } else {
-                                addToDict(char, sound)
+                                addToDict(dict, char, sound)
                             }
                         }
                     }
                     const right = rawWord.trim().replace(/ /g, '')
                     if (right.trim().length === 0) continue
                     if (isMultiple) {
-                        addToDict(right, left)
+                        addToDict(dict, right, left)
                     } else {
-                        addToDict(left, right)
+                        addToDict(dict, left, right)
                     }
                 }
             })
@@ -61,29 +61,24 @@ function createDict(): Dict {
             const words = line.split(delimiter)
             words.forEach((rawWord) => {
                 const word = rawWord.trim().replace(/ /g, '')
-                addToDict(word, word.slice(0, shortcutLength))
+                addToDict(dict, word, word.slice(0, shortcutLength))
             })
         } else {
             continue
         }
     }
-
-    // Default
-    const defaultDict = JSON.parse(JSON.stringify(emojiDict))
-    for (let item of defaultDict) {
-        addToDict(item[0], item[1])
-    }
-
     dict = dict.sort((a, b) => a[0].localeCompare(b[0]))
     return dict
 }
 
-updateBtnElem.addEventListener('click', () => {
-    outputElem.value = JSON.stringify(createDict(), undefined, 4)
-})
-
 dlBtnElem.addEventListener('click', () => {
     const dict = createDict()
+    logElem.textContent = `${dict.length} words`
+    // Default
+    const defaultDict = JSON.parse(JSON.stringify(emojiDict))
+    for (let item of defaultDict) {
+        addToDict(dict, item[0], item[1], item[2] ?? '')
+    }
     generateGboardZip(dict).then((blob) => {
         downloadBlob(blob, 'PersonalDictionary.zip')
     })
@@ -93,10 +88,11 @@ async function generateGboardZip(
     jsonInput: Dict,
     outputFileName: string = 'dictionary.txt',
 ): Promise<Blob> {
-    const lang = langInputElem.value.trim()
-    let txtContent = '# Gboard Dictionary version:1\n'
-    for (const [word, shortcut] of jsonInput) {
-        txtContent += `${shortcut}\t${word}\t${lang}\n`
+    let txtContent = ''
+    txtContent += '# Gboard Dictionary version:2\n'
+    txtContent += '# Gboard Dictionary format:shortcut	word	language_tag	pos_tag\n'
+    for (const [word, shortcut, lang] of jsonInput) {
+        txtContent += `${shortcut}\t${word}\t${lang}\t\n`
     }
     const zip = new JSZip()
     zip.file(outputFileName, txtContent)
