@@ -32,33 +32,32 @@ function createDict(): Dict {
         if (line.indexOf('　') >= 0) {
             const words = line.split('　')
             const left = words[0].trim()
-            words.slice(1).forEach((rawRights) => {
-                const isMultiple = Boolean(rawRights.match(delimiter))
-                const rights = rawRights.split(delimiter)
-                for (let rawWord of rights) {
-                    if (splitZhElem.checked) {
-                        // Split ZH
-                        const chars = left.trim().split('')
-                        const sounds = rawWord.trim().split(' ')
-                        for (let c = 0; c < Math.min(chars.length, sounds.length); c++) {
-                            const char = chars[c]
-                            const sound = sounds[c]
-                            if (isMultiple) {
-                                addToDict(dict, sound, char)
-                            } else {
-                                addToDict(dict, char, sound)
-                            }
+            const rawRights = words[1].trim()
+            const rights = rawRights.split(delimiter)
+            const isMultiple = Boolean(rawRights.match(delimiter))
+            for (let rawWord of rights) {
+                if (splitZhElem.checked) {
+                    // Split ZH
+                    const chars = left.trim().split('')
+                    const sounds = rawWord.trim().split(' ')
+                    for (let c = 0; c < Math.min(chars.length, sounds.length); c++) {
+                        const char = chars[c]
+                        const sound = sounds[c]
+                        if (isMultiple) {
+                            addToDict(dict, sound, char)
+                        } else {
+                            addToDict(dict, char, sound)
                         }
                     }
-                    const right = rawWord.trim().replace(/ /g, '')
-                    if (right.trim().length === 0) continue
-                    if (isMultiple) {
-                        addToDict(dict, right, left)
-                    } else {
-                        addToDict(dict, left, right)
-                    }
                 }
-            })
+                const right = rawWord.trim().replace(/ /g, '')
+                if (right.trim().length === 0) continue
+                if (isMultiple) {
+                    addToDict(dict, right, left)
+                } else {
+                    addToDict(dict, left, right)
+                }
+            }
         } else if (line.match(delimiter)) {
             const words = line.split(delimiter)
             words.forEach((rawWord) => {
