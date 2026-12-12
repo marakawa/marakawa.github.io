@@ -1,6 +1,10 @@
-<!DOCTYPE html><html lang=en><meta charset=UTF-8><meta name=viewport content="width=device-width, initial-scale=1.0"><title>text_to_gboard</title><style>*{box-sizing:border-box}html,body{color:#fff;text-align:center;background-color:#222;margin:0;padding:0}h1{pointer-events:none;opacity:.5;position:fixed;top:0;right:0}textarea{color:#fff;resize:none;background-color:#0000001a;border:0;width:100%;height:calc(100vh - 40px);padding:15px;display:block}input[type=text],input[type=number]{width:50px}</style><body>
+<!DOCTYPE html><html lang=en><meta charset=UTF-8><meta name=viewport content="width=device-width, initial-scale=1.0"><title>text_to_gboard</title><style>*{box-sizing:border-box}html,body{color:#fff;background-color:#222;margin:0;padding:0}#editor-container{border:1px solid #ccc;width:100vw;height:300px;font-family:monospace;font-size:14px;line-height:1.5;display:flex}#editor-container>*{box-sizing:border-box;font-family:inherit;font-size:inherit;line-height:inherit;background-color:#0000;padding:8px}#line-numbers{text-align:right;user-select:none;color:#fff3;border-right:1px solid #fff3;width:80px;overflow:hidden}#line-numbers>span{width:100%;display:inline-block}#input{resize:none;white-space:pre;color:#fff;border:none;outline:none;flex:1;overflow:auto}input{width:50px}</style><body>
         <h1>text_to_gboard</h1>
-        <textarea id=input placeholder="[あ　a] [a　あ, 아, 啊]"></textarea>
+        <p>あ　a<br>a　あ, 아, 啊</p>
+        <div id=editor-container>
+            <div id=line-numbers>1</div>
+            <textarea id=input wrap=off placeholder></textarea>
+        </div>
         <div>
             <span>Limit:</span>
             <input id=len-input type=number value=3 placeholder=length>
@@ -11,6 +15,6 @@
             <span id=log></span>
             <button id=dl-btn>DL</button>
         </div>
-        <script type=module src=text_to_gboard.a5bc7c73.js></script>
+        <script type=module src=text_to_gboard.b3dc661b.js></script>
     
 
