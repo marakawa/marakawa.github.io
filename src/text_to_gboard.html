@@ -23,8 +23,8 @@
                 width: 100vw;
                 height: 300px;
                 font-family: monospace;
-                font-size: 14px;
-                line-height: 1.5;
+                font-size: 16px;
+                line-height: 1.4;
             }
 
             #editor-container > * {
@@ -73,14 +73,17 @@
             <textarea id="input" wrap="off" placeholder=""></textarea>
         </div>
         <div>
+            <button id="clear-btn">Clear</button>
             <span>Limit:</span>
             <input id="len-input" type="number" value="3" placeholder="length" />
             <span>Split Zh:</span>
             <input id="split-zh-check" type="checkbox" />
+        </div>
+        <div>
             <input id="lang-input" type="text" placeholder="lang" />
             <span>ja-JP</span>
-            <span id="log"></span>
             <button id="dl-btn">DL</button>
+            <span id="log"></span>
         </div>
         <script type="module" src="./text_to_gboard.ts"></script>
     </body>

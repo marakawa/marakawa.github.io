@@ -3,6 +3,7 @@ import { emojiDict } from './text_to_gboard_dict'
 
 const lineNumbersElem = document.querySelector('#line-numbers') as HTMLDivElement
 const inputElem = document.querySelector('#input') as HTMLTextAreaElement
+const clearBtnElem = document.querySelector('#clear-btn') as HTMLButtonElement
 const lenInputElem = document.querySelector('#len-input') as HTMLInputElement
 const splitZhElem = document.querySelector('#split-zh-check') as HTMLInputElement
 const langInputElem = document.querySelector('#lang-input') as HTMLInputElement
@@ -72,7 +73,12 @@ function createDict(): Dict {
     return dict
 }
 
-// Line Num
+// LS, Line Num
+const LS_KEY = 't2gb_txt'
+inputElem.value = localStorage.getItem(LS_KEY) || ''
+function save() {
+    localStorage.setItem(LS_KEY, inputElem.value)
+}
 function updateLineNumbers() {
     lineNumbersElem.innerHTML = ''
     const lines = inputElem.value.split('\n')
@@ -91,11 +97,19 @@ function updateLineNumbers() {
         lineNumbersElem.appendChild(document.createElement('br'))
     }
 }
-inputElem.addEventListener('input', updateLineNumbers)
+inputElem.addEventListener('input', () => {
+    updateLineNumbers()
+    save()
+})
 inputElem.addEventListener('scroll', () => {
     lineNumbersElem.scrollTop = inputElem.scrollTop
 })
 updateLineNumbers()
+clearBtnElem.addEventListener('click', () => {
+    inputElem.value = ''
+    updateLineNumbers()
+    save()
+})
 
 // DL
 dlBtnElem.addEventListener('click', () => {
