@@ -234,7 +234,7 @@ canvas.addEventListener('pointermove', (e) => {
     // Draw
     const line = lines[lines.length - 1]
     const lastPoint = line.points[line.points.length - 1]
-    if (lastPoint && Math.hypot(lastPoint.y - point.y, lastPoint.x - point.x) < line.width) {
+    if (lastPoint && Math.hypot(lastPoint.y - point.y, lastPoint.x - point.x) < 0.05) {
         render()
         return
     }
